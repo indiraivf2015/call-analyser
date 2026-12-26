@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/noto-sans-devanagari";
+
+@theme {
+  --font-sans: "Figtree Variable", "Noto Sans Devanagari Variable", "Nirmala UI", system-ui, sans-serif;
+  --color-canvas: #f5f7f6;
+  --color-ink: #16211f;
+  --color-muted: #566461;
+  --color-line: #dfe5e3;
+  --color-soft: #eef2f1;
+  --color-brand: #0f6b63;
+  --color-brand-dark: #0b524c;
+  --color-brand-soft: #e2f1ee;
+  --color-side: #0e2f2c;
+  --color-good: #17693f;
+  --color-good-soft: #e1f3e8;
+  --color-warn: #8a4b00;
+  --color-warn-soft: #fdf0d8;
+  --color-bad: #a8231c;
+  --color-bad-soft: #fce8e6;
+  --color-info: #1c5794;
+  --color-info-soft: #e4eff9;
+}
+
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 15px;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-quiet {
+    @apply border border-line bg-white text-ink hover:bg-soft;
+  }
+  .btn-danger {
+    @apply bg-bad text-white hover:brightness-90;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-white;
+  }
+  .field {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm placeholder:text-muted;
+  }
+  .th {
+    @apply px-4 py-2.5 text-left text-xs font-medium text-muted;
+  }
+  .td {
+    @apply px-4 py-3 align-middle;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(14 47 44 / 0.45);
+}

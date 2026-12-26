@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env*
+!.env.example
+CallRecordings/
+*.tsbuildinfo
+next-env.d.ts
+
+# Internal notes, kept off the public repository
+CLAUDE.md
