@@ -1,10 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getDb } from "@/db";
 import { sessions, users } from "@/db/schema";
+import { isPublicHost } from "./local";
 import { hashPassword, verifyPassword } from "./password";
 import { hasRole, type Role } from "./roles";
 
@@ -56,8 +57,9 @@ export async function startSession(userId: string): Promise<void> {
   const db = getDb();
   await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
   await db.insert(sessions).values({ tokenHash: sha256(token), userId, expiresAt });
-  // Add secure: true when the app moves to HTTPS. It would block sign-in on plain http://127.0.0.1.
-  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", path: "/", expires: expiresAt });
+  // HTTPS-only on our domain. It would block sign-in on plain http://127.0.0.1.
+  const secure = isPublicHost((await headers()).get("host") ?? "");
+  (await cookies()).set(COOKIE, token, { httpOnly: true, secure, sameSite: "lax", path: "/", expires: expiresAt });
 }
 
 export async function endSession(): Promise<void> {

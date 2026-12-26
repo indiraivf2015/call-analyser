@@ -4,13 +4,13 @@ import { allowedUser } from "@/lib/auth";
 import { getDb } from "@/db";
 import type { UploadResult } from "@/lib/audio-files";
 import { safeMessage } from "@/lib/errors";
-import { isLocalRequest, saveUpload } from "@/lib/upload";
+import { isOwnRequest, saveUpload } from "@/lib/upload";
 
 const reply = (result: UploadResult, status = 200) => Response.json(result, { status });
 
 /** One file per request: the raw audio as the body, its name URL-encoded in x-file-name. */
 export async function POST(request: Request) {
-  if (!isLocalRequest(request.headers)) {
+  if (!isOwnRequest(request.headers)) {
     return reply({ status: "rejected", reason: "Uploads are only allowed from this app" }, 403);
   }
   if (!(await allowedUser("auditor"))) {

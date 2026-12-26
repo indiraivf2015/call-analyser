@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isLocalHost } from "./lib/local";
+import { isLocalHost, isPublicHost } from "./lib/local";
 
-/** No login yet, so refuse any hostname but this machine's. This blocks DNS rebinding by other sites. */
+/** Refuse any hostname but this machine's and our own domain. This blocks DNS rebinding by other sites. */
 export function proxy(request: NextRequest) {
-  if (isLocalHost(request.headers.get("host") ?? "")) return NextResponse.next();
-  return new NextResponse("This app is only available on this computer", { status: 403 });
+  const host = request.headers.get("host") ?? "";
+  if (isLocalHost(host) || isPublicHost(host)) return NextResponse.next();
+  return new NextResponse("This app is not available on this address", { status: 403 });
 }
 
 // The upload route does its own check. Next.js buffers bodies that pass through here, which would break large files.

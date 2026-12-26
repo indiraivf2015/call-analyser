@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "../db";
 import { calls } from "../db/schema";
 import { audioExtension, MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, type UploadResult } from "./audio-files";
-import { isLocalHost } from "./local";
+import { isLocalHost, isPublicHost } from "./local";
 import { saveCalls } from "./import";
 import { describeRecording } from "./recording";
 import { putRecording, UPLOAD_FOLDER, withTempFolder } from "./storage";
@@ -20,11 +20,12 @@ export function cleanFileName(name: string): string {
 }
 
 /**
- * The app has no login, so any website open in the browser could try to post here.
- * Accept only requests made by our own page on this machine.
+ * Any website open in the browser could try to post here.
+ * Accept only requests made by our own page, on this machine or on our own domain over HTTPS.
  */
-export function isLocalRequest(headers: Headers): boolean {
+export function isOwnRequest(headers: Headers): boolean {
   const host = headers.get("host") ?? "";
+  if (isPublicHost(host)) return headers.get("origin") === `https://${host}`;
   if (!isLocalHost(host)) return false;
   return headers.get("origin") === `http://${host}`;
 }
